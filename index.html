@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>مجلة التقنية</title>
+    
+    <style>
+        /* ========== التصميم العام ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #1a202c;
+            direction: rtl;
+            padding-bottom: 70px;
+        }
+        
+        /* ========== الهيدر ========== */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 16px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        .header p {
+            font-size: 13px;
+            opacity: 0.85;
+            margin-top: 4px;
+        }
+        
+        /* ========== بطاقات المقالات ========== */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+        
+        .article-card {
+            background: white;
+            border-radius: 16px;
+            padding: 18px 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            border-right: 4px solid #667eea;
+        }
+        
+        .article-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+        }
+        
+        .article-card .tag {
+            display: inline-block;
+            background: #edf2f7;
+            color: #4a5568;
+            font-size: 11px;
+            padding: 2px 12px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+        
+        .article-card h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 6px;
+        }
+        
+        .article-card .summary {
+            font-size: 14px;
+            color: #718096;
+            line-height: 1.6;
+        }
+        
+        .article-card .meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 12px;
+            color: #a0aec0;
+        }
+        
+        /* ========== شريط التنقل السفلي (يظهر كتطبيق) ========== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 14px;
+            box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+            border-top: 1px solid #e2e8f0;
+            z-index: 200;
+        }
+        
+        .bottom-nav .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 11px;
+            color: #a0aec0;
+            transition: color 0.2s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-family: inherit;
+        }
+        
+        .bottom-nav .nav-item.active {
+            color: #667eea;
+        }
+        
+        .bottom-nav .nav-item .icon {
+            font-size: 22px;
+            margin-bottom: 2px;
+        }
+        
+        /* ========== نافذة عرض المقال (Modal) ========== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 300;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            animation: fadeIn 0.3s;
+        }
+        
+        .modal-overlay.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            max-width: 550px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 28px 24px 20px;
+            position: relative;
+            animation: slideUp 0.3s ease;
+        }
+        
+        .modal-content .close-btn {
+            position: absolute;
+            top: 12px;
+            left: 16px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #a0aec0;
+            background: none;
+            border: none;
+            transition: color 0.2s;
+        }
+        
+        .modal-content .close-btn:hover {
+            color: #e53e3e;
+        }
+        
+        .modal-content h2 {
+            font-size: 22px;
+            color: #2d3748;
+            margin-bottom: 12px;
+            padding-left: 30px;
+        }
+        
+        .modal-content .full-text {
+            font-size: 16px;
+            line-height: 1.9;
+            color: #4a5568;
+        }
+        
+        .modal-content .full-text p {
+            margin-bottom: 14px;
+        }
+        
+        /* ========== أنيميشن ========== */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        /* ========== وضع التطبيق المستقل (PWA) ========== */
+        @media (display-mode: standalone) {
+            .header {
+                padding-top: 30px;
+            }
+            body {
+                padding-bottom: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====== الهيدر ====== -->
+    <header class="header">
+        <h1>📱 مجلة التقنية</h1>
+        <p>أحدث المقالات في عالم التكنولوجيا</p>
+    </header>
+
+    <!-- ====== قائمة المقالات ====== -->
+    <div class="container" id="articlesContainer">
+        <!-- سيتم إدراج المقالات بواسطة JavaScript -->
+    </div>
+
+    <!-- ====== النافذة المنبثقة (عرض المقال كاملاً) ====== -->
+    <div class="modal-overlay" id="articleModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeModalBtn">✕</button>
+            <h2 id="modalTitle">عنوان المقال</h2>
+            <div class="full-text" id="modalContent">
+                <p>نص المقال الكامل هنا...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== شريط التنقل السفلي ====== -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-tab="home">
+            <span class="icon">🏠</span>
+            <span>الرئيسية</span>
+        </button>
+        <button class="nav-item" data-tab="explore">
+            <span class="icon">🔍</span>
+            <span>استكشف</span>
+        </button>
+        <button class="nav-item" data-tab="bookmark">
+            <span class="icon">⭐</span>
+            <span>المحفوظات</span>
+        </button>
+        <button class="nav-item" data-tab="profile">
+            <span class="icon">👤</span>
+            <span>حسابي</span>
+        </button>
+    </nav>
+
+    <script>
+        // =============================================================
+        // 1. بيانات المقالات الوهمية
+        // =============================================================
+        const articles = [
+            {
+                id: 1,
+                tag: "الذكاء الاصطناعي",
+                title: "مستقبل الذكاء الاصطناعي في التعليم",
+                summary: "كيف ستغير أدوات الذكاء الاصطناعي طريقة تعلم الطلاب في العقد القادم...",
+                fullText: `
+                    <p>يشهد قطاع التعليم تحولاً جذرياً بفضل تقنيات الذكاء الاصطناعي. حيث أصبح بإمكان المعلمين الآن استخدام أدوات ذكية لتحليل أداء الطلاب وتقديم محتوى مخصص لكل طالب حسب قدراته.</p>
+                    <p>وتشير الدراسات إلى أن التطبيقات التعليمية المدعومة بالذكاء الاصطناعي يمكنها زيادة معدل الاستيعاب بنسبة تصل إلى 40%، مع تقليل الوقت المستغرق في المهام الروتينية.</p>
+                    <p>لكن يبقى التحدي الأكبر هو تحقيق التوازن بين الاعتماد على التكنولوجيا والحفاظ على التفاعل البشري الذي لا غنى عنه في العملية التعليمية.</p>
+                `
+            },
+            {
+                id: 2,
+                tag: "برمجة",
+                title: "أفضل لغات البرمجة لعام 2026",
+                summary: "دليل شامل لأكثر لغات البرمجة طلباً في سوق العمل هذا العام...",
+                fullText: `
+                    <p>مع دخولنا عام 2026، تتصدر لغة Python قائمة لغات البرمجة الأكثر طلباً بفضل استخداماتها الواسعة في الذكاء الاصطناعي وتحليل البيانات.</p>
+                    <p>وتأتي بعدها لغة JavaScript التي لا تزال مهيمنة على عالم تطوير الويب، مع صعود ملحوظ للغة Rust في مجال البرمجة منخفضة المستوى والأداء العالي.</p>
+                    <p>ينصح الخبراء المبتدئين بالبدء بتعلم Python أو JavaScript، ثم التوسع إلى لغات أخرى حسب المجال الذي يرغبون في التخصص به.</p>
+                `
+            },
+            {
+                id: 3,
+                tag: "الأمن السيبراني",
+                title: "حماية بياناتك في العصر الرقمي",
+                summary: "نصائح عملية لحماية خصوصيتك من هجمات القراصنة...",
+                fullText: `
+                    <p>في عصر تتزايد فيه الهجمات الإلكترونية، أصبح من الضروري لكل مستخدم أن يتخذ خطوات بسيطة لحماية بياناته. استخدام كلمات مرور قوية وفريدة لكل حساب هو أول خط دفاع.</p>
+                    <p>يوصي خبراء الأمن بتفعيل المصادقة الثنائية (2FA) على جميع الحسابات المهمة، وتحديث التطبيقات بشكل دوري لسد الثغرات الأمنية المكتشفة.</p>
+                    <p>كما ينصح بتوخي الحذر عند فتح روابط أو مرفقات في رسائل البريد الإلكتروني غير المعروفة، فـ 90% من الهجمات تبدأ برسالة تصيد.</p>
+                `
+            },
+            {
+                id: 4,
+                tag: "ألعاب",
+                title: "ثورة الألعاب السحابية",
+                summary: "كيف غيرت خدمات البث المباشر طريقة لعبنا للألعاب؟...",
+                fullText: `
+                    <p>أحدثت خدمات الألعاب السحابية مثل Xbox Cloud Gaming وGeForce Now ثورة في صناعة الألعاب، حيث أصبح بإمكان اللاعبين تشغيل أحدث العناوين دون الحاجة لأجهزة باهظة الثمن.</p>
+                    <p>كل ما تحتاجه هو اتصال إنترنت سريع، وستتمكن من لعب ألعاب AAA على هاتفك الذكي أو جهازك اللوحي أو حتى تلفازك الذكي.</p>
+                    <p>وتشير التوقعات إلى أن سوق الألعاب السحابية سينمو بأكثر من 25% سنوياً خلال السنوات الخمس القادمة، مما سيجعلها الخيار الأساسي لمعظم اللاعبين.</p>
+                `
+            },
+            {
+                id: 5,
+                tag: "تقنية صحية",
+                title: "الساعات الذكية والتنبؤ بالأمراض",
+                summary: "كيف يمكن لجهازك الصغير أن ينقذ حياتك؟...",
+                fullText: `
+                    <p>تطورت الساعات الذكية لتتجاوز مجرد تتبع الخطوات والنوم، حيث أصبحت قادرة على اكتشاف علامات مبكرة لأمراض خطيرة مثل الرجفان الأذيني وانقطاع التنفس أثناء النوم.</p>
+                    <p>تعتمد هذه الأجهزة على مستشعرات دقيقة تراقب معدل ضربات القلب وتغيراته، وتنبه المستخدم عند ملاحظة أي نمط غير طبيعي.</p>
+                    <p>وقد ساهمت هذه التقنية في إنقاذ حياة الآلاف من الأشخاص حول العالم، مما يفتح الباب لعصر جديد من الطب الوقائي الشخصي.</p>
+                `
+            }
+        ];
+
+        // =============================================================
+        // 2. عرض المقالات في الصفحة
+        // =============================================================
+        const container = document.getElementById('articlesContainer');
+        const modalOverlay = document.getElementById('articleModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalContent = document.getElementById('modalContent');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+
+        function renderArticles() {
+            container.innerHTML = '';
+            articles.forEach(article => {
+                const card = document.createElement('div');
+                card.className = 'article-card';
+                card.innerHTML = `
+                    <span class="tag">${article.tag}</span>
+                    <h2>${article.title}</h2>
+                    <p class="summary">${article.summary}</p>
+                    <div class="meta">
+                        <span>📅 ١٥ يوليو ٢٠٢٦</span>
+                        <span>⏱ قراءة ٣ دقائق</span>
+                    </div>
+                `;
+                card.addEventListener('click', () => openModal(article));
+                container.appendChild(card);
+            });
+        }
+
+        // =============================================================
+        // 3. فتح وإغلاق النافذة المنبثقة
+        // =============================================================
+        function openModal(article) {
+            modalTitle.textContent = article.title;
+            modalContent.innerHTML = article.fullText;
+            modalOverlay.classList.add('show');
+            document.body.style.overflow = 'hidden'; // منع التمرير خلف النافذة
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) closeModal();
+        });
+
+        // إغلاق بالضغط على زر ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // =============================================================
+        // 4. التنقل بين علامات التبويب (وهمي)
+        // =============================================================
+        document.querySelectorAll('.nav-item').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                // هنا يمكنك إضافة وظيفة حقيقية لكل تبويب
+                const tab = this.dataset.tab;
+                if (tab === 'home') {
+                    // عرض جميع المقالات
+                    renderArticles();
+                } else {
+                    // عرض رسالة وهمية للتبويبات الأخرى
+                    container.innerHTML = `
+                        <div style="text-align:center;padding:60px 20px;background:white;border-radius:16px;">
+                            <span style="font-size:48px;">🚧</span>
+                            <h3 style="margin-top:12px;color:#4a5568;">قريباً...</h3>
+                            <p style="color:#a0aec0;">هذه الصفحة قيد التطوير</p>
+                        </div>
+                    `;
+                }
+            });
+        });
+
+        // =============================================================
+        // 5. تشغيل التطبيق
+        // =============================================================
+        renderArticles();
+
+        // =============================================================
+        // 6. تفعيل PWA (التثبيت كتطبيق)
+        // =============================================================
+        // 6.1 إنشاء ملف البيان (Manifest) ديناميكياً
+        const manifest = {
+            name: "مجلة التقنية - تطبيق الأخبار التقنية",
+            short_name: "مجلة التقنية",
+            description: "تطبيق لعرض أحدث المقالات التقنية",
+            start_url: window.location.href,
+            display: "standalone",
+            background_color: "#f5f7fa",
+            theme_color: "#667eea",
+            icons: [
+                {
+                    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23667eea'/%3E%3Ctext x='50' y='72' font-size='64' text-anchor='middle' fill='white'%3E📱%3C/text%3E%3C/svg%3E",
+                    sizes: "any",
+                    type: "image/svg+xml",
+                    purpose: "any"
+                }
+            ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = manifestURL;
+        document.head.appendChild(link);
+
+        // 6.2 تسجيل Service Worker
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                const CACHE_NAME = 'tech-magazine-v1';
+                const urlsToCache = [
+                    '/',
+                    '/index.html'
+                ];
+
+                self.addEventListener('install', event => {
+                    event.waitUntil(
+                        caches.open(CACHE_NAME)
+                            .then(cache => {
+                                console.log('✅ تم فتح الكاش');
+                                return cache.addAll(urlsToCache);
+                            })
+                    );
+                });
+
+                self.addEventListener('fetch', event => {
+                    event.respondWith(
+                        caches.match(event.request)
+                            .then(response => {
+                                return response || fetch(event.request);
+                            })
+                    );
+                });
+
+                self.addEventListener('activate', event => {
+                    const cacheWhitelist = [CACHE_NAME];
+                    event.waitUntil(
+                        caches.keys().then(cacheNames => {
+                            return Promise.all(
+                                cacheNames.map(cacheName => {
+                                    if (cacheWhitelist.indexOf(cacheName) === -1) {
+                                        return caches.delete(cacheName);
+                                    }
+                                })
+                            );
+                        })
+                    );
+                });
+            `;
+
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            const swURL = URL.createObjectURL(swBlob);
+
+            navigator.serviceWorker.register(swURL)
+                .then(() => console.log('✅ تم تسجيل Service Worker بنجاح'))
+                .catch(err => console.error('❌ فشل تسجيل Service Worker:', err));
+        }
+
+        console.log('✅ تطبيق مجلة التقنية جاهز للتثبيت!');
+        console.log('📌 افتح الموقع في متصفح كروم، واختر "تثبيت التطبيق" من قائمة النقاط الثلاث.');
+    </script>
+</body>
+</html>
